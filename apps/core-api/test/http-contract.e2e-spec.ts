@@ -68,7 +68,7 @@ describe('HTTP request contract (e2e)', () => {
     await app?.close();
   });
 
-  it('keeps succes body and generates its own ID without logging private inputs', async () => {
+  it('keeps success body and generates its own ID without logging private inputs', async () => {
     const response = await request(app.getHttpServer())
       .get('/?token=03B_PRIVATE_QUERY')
       .set('Cookie', 'session=03B_PRIVATE_COOKIE')
@@ -79,6 +79,7 @@ describe('HTTP request contract (e2e)', () => {
       .expect('Hello World!');
 
     const id = response.headers['x-request-id'] as string;
+    expect(logsFor(id)).toHaveLength(1);
     expect(id).not.toBe('03B_CLIENT_ID');
     expect(logsFor(id)[0]).toMatchObject({ method: 'GET', statusCode: 200 });
     expect(JSON.stringify(messages)).not.toContain('03B_PRIVATE_');
@@ -105,7 +106,7 @@ describe('HTTP request contract (e2e)', () => {
     expect(JSON.stringify(messages)).not.toContain('03B_PRIVATE_');
   });
 
-  it('sanitized an unexpected error', async () => {
+  it('sanitizes an unexpected error', async () => {
     vi.spyOn(app.get(AppService), 'getHello').mockImplementation(() => {
       throw new Error('03B_PRIVATE_EXCEPTION');
     });
@@ -122,12 +123,16 @@ describe('HTTP request contract (e2e)', () => {
       requestId: id,
     });
     expect(logsFor(id)).toHaveLength(1);
+    expect(logsFor(id)[0]).toMatchObject({
+      statusCode: 500,
+      errorCode: 'INTERNAL_ERROR',
+    });
     expect(JSON.stringify(messages)).not.toContain('03B_PRIVATE_');
   });
 
   it('does not forward arbitrary HttpException messages', async () => {
     vi.spyOn(app.get(AppService), 'getHello').mockImplementation(() => {
-      throw new BadRequestException('03b_PRIVATE_VALIDATION_MESSAGE');
+      throw new BadRequestException('03B_PRIVATE_VALIDATION_MESSAGE');
     });
 
     const response = await request(app.getHttpServer())
@@ -159,12 +164,12 @@ describe('HTTP request contract (e2e)', () => {
       statusCode: 503,
       errorCode: 'HTTP_503',
     });
-    expect(JSON.stringify(messages)).not.toContain('03B-PRIVATE_');
+    expect(JSON.stringify(messages)).not.toContain('03B_PRIVATE_');
   });
 
   it('also gives malformed JSON a sanitized error and request ID', async () => {
     const response = await request(app.getHttpServer())
-      .get('/')
+      .post('/')
       .type('json')
       .send('{"password":"03B_PRIVATE_BODY",')
       .expect('X-Request-Id', uuidV4)
@@ -177,18 +182,18 @@ describe('HTTP request contract (e2e)', () => {
       requestId: id,
     });
     expect(logsFor(id)).toHaveLength(1);
-    expect(JSON.stringify(messages)).not.toContain('03B-PRIVATE_');
+    expect(JSON.stringify(messages)).not.toContain('03B_PRIVATE_');
   });
 
   it('keeps concurrent requests separate', async () => {
     const responses = await Promise.all([
       request(app.getHttpServer())
         .get('/health/live')
-        .expect('X-Request-id', uuidV4)
+        .expect('X-Request-Id', uuidV4)
         .expect(200),
       request(app.getHttpServer())
         .get('/health/live')
-        .expect('X-Request-id', uuidV4)
+        .expect('X-Request-Id', uuidV4)
         .expect(200),
     ]);
     const ids = responses.map(

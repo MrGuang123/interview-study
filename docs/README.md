@@ -16,7 +16,8 @@
 | [手写学习 02B：Prisma 连接](lesson-02b-prisma-connection.md) | Prisma 7、双连接配置、CommonJS 无扩展名导入、Nest 接入与真实连接验收 |
 | [手写学习 02C：首个模型与迁移](lesson-02c-first-migration.md) | 独立 shadow 库、User 资料模型、SQL 审查、逐表授权与真实回滚验收；2026-10-27 按用户反馈完成 |
 | [手写学习 03A：存活与数据库就绪](lesson-03a-health-checks.md) | 两个健康接口、Nest 模块与依赖注入、HTTP 测试、运行中停库/恢复；2026-10-28 按用户反馈完成 |
-| [手写学习 03B：请求标识与错误响应](lesson-03b-request-errors.md) | 每请求 UUID、JSON 完成日志、受控 HTTP 错误与健康检查兼容；待用户手写执行 |
+| [手写学习 03B：请求标识与错误响应](lesson-03b-request-errors.md) | 每请求 UUID、JSON 完成日志、受控 HTTP 错误与健康检查兼容；2026-12-17 按用户反馈与本机检查完成 |
+| [手写学习 03C：运行时输入校验](lesson-03c-input-validation.md) | 受控 `VALIDATION_ERROR` 与 `fieldErrors` 契约、Nest `PipeTransform`、字段白名单与防泄露 E2E；待用户手写执行 |
 | [core-api 模块格式决定](decisions/0002-core-api-extensionless-imports.md) | core-api 采用 CommonJS、源码导入省略扩展名的原因与边界 |
 | [目录详解](project-structure.md) | 应用内部目标结构、框架约定与依赖方向 |
 | [基础架构决定](decisions/0001-foundation-boundaries.md) | 多端、同步、协议和服务边界的已确定/待定事项 |

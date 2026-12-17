@@ -1,6 +1,6 @@
 # 开发交接
 
-最后核对：2026-10-28。用于新会话或换电脑接手；详细实现状态以 [状态表](status.md) 为准，架构取舍以 [基础架构决定](decisions/0001-foundation-boundaries.md) 为准。这里保存接手摘要，不复制完整聊天或所有设计文档。旧电脑的运行与验收记录不能作为当前电脑的结果。
+最后核对：2026-12-17。用于新会话或换电脑接手；详细实现状态以 [状态表](status.md) 为准，架构取舍以 [基础架构决定](decisions/0001-foundation-boundaries.md) 为准。这里保存接手摘要，不复制完整聊天或所有设计文档。旧电脑的运行与验收记录不能作为当前电脑的结果。
 
 ## 项目与开发方式
 
@@ -21,7 +21,7 @@
 ## 当前接手点
 
 - 五个应用已迁入 `apps/`：`web`、`core-api`、`studio-service`、`report-worker`、`ai-service`。当前电脑已有 core-api 依赖和生成客户端；其余应用本轮未复验。
-- 五个应用尚未完成业务链路；core-api 已装配数据库 Provider、启动查询与健康模块，User 模型、首迁移及读写验收脚本已手写。02C 按 2026-10-27 用户反馈完成，03A 按 2026-10-28 用户反馈完成；代理未复验真实数据库停机/恢复。`design-tokens` 已有完整平台中立 JSON，但尚非可构建包；其余共享包和维护脚本主要只有职责 README。基础设施已增加 PostgreSQL 开发 Compose 配置。
+- 五个应用尚未完成业务链路；core-api 已装配数据库 Provider、启动查询、健康模块、请求上下文与统一错误响应，User 模型、首迁移及读写验收脚本已手写。02C、03A、03B 已完成，当前工作区含用户修正后的 `apps/core-api/test/http-contract.e2e-spec.ts`（尚待与文档一并提交）；代理未在本次复验真实数据库停机/恢复。`design-tokens` 已有完整平台中立 JSON，但尚非可构建包；其余共享包和维护脚本主要只有职责 README。基础设施已增加 PostgreSQL 开发 Compose 配置。
 - 2026-10-21 旧开发电脑已通过五个应用的 lint、类型检查和生产构建；四个 Nest 应用合计 4 个默认单元测试、4 个默认 E2E 通过。Web 尚无测试脚本，浏览器交互未验证；2026-10-22、2026-10-23 未重跑这些应用检查。
 - 用户已手写 PostgreSQL Compose、环境示例与本地配置。2026-10-22 代理在旧电脑只读核实 `desktop-linux` context 中的 `interview-forge-dev` 项目：`postgres` 服务使用 `postgres:18.6-alpine`，running/healthy，仅映射 `127.0.0.1:5432`，挂载一个命名卷。
 - 同日用户执行第一课 SQL 读写及容器 `down`/`up` 后数据保留验证，反馈“一切正常”；第一课按用户确认完成。代理未自动执行 SQL 或重建容器，未验证备份恢复。
@@ -31,7 +31,7 @@
 - 用户描述旧电脑已进行到 Prisma 配置；仓库仍缺少 02A 角色、密码登录与权限的明确验收结果，不据此认定通过。当前电脑的 Docker 数据卷和角色也不能从 Git 恢复，需要单独核对或重建。
 - 2026-10-23 当前电脑只读检查：macOS arm64，Node 版本低于项目基线；Docker CLI / Compose 已有，`desktop-linux` daemon 暂不能连接。依赖、本地 Compose / core-api 环境文件与生成客户端均缺失；本轮未安装依赖、启动容器或执行应用/数据库验收。详细检查见 [状态表](status.md)，补齐顺序见 [新电脑开发手册](runbooks/new-machine-setup.md)。
 - User 模型与首迁移已手写；首次 deploy 的 P3018 根因为主键约束末尾漏逗号，文件有事务包裹。[恢复记录](runbooks/2026-10-26-first-migration-p3018.md) 保留故障与处理方法。2026-10-27 用户确认 02C 已完成，代理核对到逗号已修正、验收脚本与命令已存在；未逐项重跑数据库验收，不补造 resolve/deploy 输出，也不再要求重复首迁移。
-- 03A 已完成，当前提交 `a499bf7` 包含 health 模块、AppModule 接入与 4 个新 E2E，检查开始时 `master` 工作区干净。下一课为 [03B：请求标识、请求日志与统一错误响应](lesson-03b-request-errors.md)，含 5 个文件的完整手写内容、解释和验收。普通错误统一封套，保留既有健康 503 body；本轮临时副本通过 lint、类型、构建、1 个单测与 12 个 HTTP E2E，Prisma 为替身，仓库尚未实现 03B。后续进入 03C 输入校验，再进入身份/设备会话。
+- 03B 已完成：源码提交于 `53d25e7`（`HEAD` 为 `f6102ff`），并已在工作区修正 `http-contract.e2e-spec.ts` 断言笔误；2026-12-17 本机通过 `lint`、`tsc`、`build`、1 个单测与 12 个 HTTP E2E（Prisma 为替身），用户也反馈了真实 PostgreSQL + `start:prod` 下的完成日志。下一课为 [03C：运行时输入校验与字段错误](lesson-03c-input-validation.md)，含 5 个文件的完整手写内容、解释和验收；独立临时副本已通过 `lint`、`tsc`、`build`、1 个单测与 19 个 HTTP E2E（Prisma 为替身），仓库尚未实现 03C。完成后收尾 2.7，再进入 2.8 身份与独立设备会话。
 - `.scaffold/` 是已完成迁移的临时生成目录，已忽略，不参与 workspace 或运行；不需要复制到另一台电脑。
 
 新电脑必须重新安装并执行相应检查，不能将以上记录直接报告为本机通过。操作步骤见 [新电脑开发手册](runbooks/new-machine-setup.md)，验证命令见 [首次检查手册](runbooks/initial-verification.md)。
@@ -68,7 +68,7 @@
 接手后先核对代码、当前分支和工作区改动，再按本次用户任务推进。当前推荐的开发顺序是：
 
 1. 02B 按用户完成反馈记录，模块装配与启动查询已在实际文件中。换电脑或环境缺失时按 [新电脑开发手册](runbooks/new-machine-setup.md) 恢复，已有库/角色先检查，不重复创建或删除数据卷；密码登录与数据库操作不得仅凭文件存在推断。
-2. 03A 按用户反馈完成，进入 [03B：请求标识与错误响应](lesson-03b-request-errors.md)。由用户手写请求上下文、中间件、过滤器、AppModule 装配与 HTTP 测试；验证请求 ID 能关联响应和日志，错误与私人输入不泄露，03A 的 503 body 保持兼容。沿用当前已提交的 CommonJS 配置、无扩展名导入与现有依赖；本轮不代写练习源码或执行数据库操作。
+2. 03B 按用户反馈与本机检查完成，进入 [03C：运行时输入校验与字段错误](lesson-03c-input-validation.md)。由用户手写校验异常、基础输入解析器、`InputValidationPipe`、`HttpExceptionFilter` 适配与 7 个输入校验 E2E；验证未知字段、非法类型、越界、重复 Query 数组与非对象 JSON 返回受控 `VALIDATION_ERROR` 与 `fieldErrors` 且不泄露原始输入。沿用当前 CommonJS 配置、无扩展名导入与现有依赖，本轮不提前安装 `zod` 或 `class-validator`；完成 03C 后进入 2.8 身份与独立设备会话（届时可再决定是否引入 `zod`）。
 3. 依据 [全站图稿](../UI-design/README.md)、[交互规范](../UI-design/interaction-spec.md) 和完整令牌源，按 [页面与主题指南](ui-theme-guide.md) 分步建立 Web 映射与首条链路组件。指南中的入门生成器只覆盖基础平面字段，完整渐变/阴影/布局映射尚未实现；旧示例临时编译不代表应用集成。后续分步接身份权限和页面联调；首次浏览器脚手架手动检查仍待执行。
 4. 随业务补测试和部署，再启用其他服务；全站静态图稿已有，业务实现仍分阶段推进。
 
