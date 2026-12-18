@@ -8,6 +8,7 @@ import type { ArgumentsHost, ExceptionFilter } from '@nestjs/common';
 import type { Request } from 'express';
 import { ensureRequestContext } from './request-context';
 import type { HttpResponse } from './request-context';
+import { ValidationHttpException } from './validation.exception';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
@@ -22,6 +23,18 @@ export class HttpExceptionFilter implements ExceptionFilter {
     }
 
     const requestId = ensureRequestContext(request, response);
+    response.setHeader('Cache-Control', 'no-store');
+
+    if (exception instanceof ValidationHttpException) {
+      response.locals.errorCode = exception.errorCode;
+      response.status(400).json({
+        code: exception.errorCode,
+        message: 'Invalid request input',
+        requestId,
+        fieldErrors: exception.fieldErrors,
+      });
+      return;
+    }
     const candidate =
       exception instanceof HttpException ? exception.getStatus() : 500;
     const status =
@@ -31,7 +44,6 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const code = status === 500 ? 'INTERNAL_ERROR' : `HTTP_${status}`;
 
     response.locals.errorCode = code;
-    response.setHeader('Cache-Control', 'no-store');
 
     const route = request.route as { path?: unknown } | undefined;
     if (
